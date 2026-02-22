@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Owner {
+  id              Int           @id @default(autoincrement())
+  name            String
+  phone           String?
+  email           String?
+  lineId          String?
+  instagramId     String?
+  instagramUrl    String?
+  address         String?
+  notes           String?
+  isAmbassador    Boolean       @default(false)
+  ambassadorSince DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  pets            Pet[]
+  purchases       Purchase[]
+  letters         Letter[]
+  eventVisits     EventVisit[]
+  photos          Photo[]
+  customFields    CustomField[]
+}
+
+model Pet {
+  id        Int       @id @default(autoincrement())
+  ownerId   Int
+  name      String
+  birthday  DateTime?
+  breed     String?
+  gender    String
+  species   String
+  allergies String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner     Owner      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  purchases Purchase[]
+  photos    Photo[]
+}
+
+model Purchase {
+  id           Int      @id @default(autoincrement())
+  ownerId      Int
+  petId        Int?
+  productName  String
+  price        Float
+  purchaseDate DateTime
+  source       String
+  eventName    String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  owner   Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  pet     Pet?     @relation(fields: [petId], references: [id])
+  letters Letter[]
+  photos  Photo[]
+}
+
+model Letter {
+  id         Int      @id @default(autoincrement())
+  ownerId    Int
+  purchaseId Int?
+  content    String
+  sentDate   DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owner    Owner     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  purchase Purchase? @relation(fields: [purchaseId], references: [id])
+}
+
+model EventVisit {
+  id             Int      @id @default(autoincrement())
+  ownerId        Int
+  eventName      String
+  eventDate      DateTime
+  notes          String?
+  purchasedItems String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Photo {
+  id         Int      @id @default(autoincrement())
+  ownerId    Int
+  petId      Int?
+  purchaseId Int?
+  url        String
+  caption    String?
+  uploadedAt DateTime @default(now())
+
+  owner    Owner     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  pet      Pet?      @relation(fields: [petId], references: [id])
+  purchase Purchase? @relation(fields: [purchaseId], references: [id])
+}
+
+model CustomField {
+  id         Int      @id @default(autoincrement())
+  ownerId    Int
+  fieldName  String
+  fieldValue String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owner Owner @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
