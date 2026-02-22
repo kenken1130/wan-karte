@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getDashboardData } from "@/lib/dummy-data";
 import {
   Card,
   CardContent,
@@ -20,64 +20,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 
-async function getDashboardData() {
-  const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-
-  const [
-    totalOwners,
-    totalAmbassadors,
-    totalPurchases,
-    recentPurchases,
-    thisMonthEvents,
-    recentCustomers,
-    recentPhotos,
-    totalPhotos,
-  ] = await Promise.all([
-    prisma.owner.count(),
-    prisma.owner.count({ where: { isAmbassador: true } }),
-    prisma.purchase.count(),
-    prisma.purchase.findMany({
-      take: 5,
-      orderBy: { purchaseDate: "desc" },
-      include: { owner: true, pet: true },
-    }),
-    prisma.eventVisit.groupBy({
-      by: ["eventName"],
-      where: {
-        eventDate: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
-      },
-    }),
-    prisma.owner.findMany({
-      take: 5,
-      orderBy: { createdAt: "desc" },
-      include: { pets: true },
-    }),
-    prisma.photo.findMany({
-      take: 8,
-      orderBy: { uploadedAt: "desc" },
-      include: { owner: true, pet: true },
-    }),
-    prisma.photo.count(),
-  ]);
-
-  return {
-    totalOwners,
-    totalAmbassadors,
-    totalPurchases,
-    recentPurchases,
-    thisMonthEventCount: thisMonthEvents.length,
-    recentCustomers,
-    recentPhotos,
-    totalPhotos,
-  };
-}
-
-export default async function HomePage() {
+export default function HomePage() {
   const {
     totalOwners,
     totalAmbassadors,
@@ -87,7 +30,7 @@ export default async function HomePage() {
     recentCustomers,
     recentPhotos,
     totalPhotos,
-  } = await getDashboardData();
+  } = getDashboardData();
 
   return (
     <div className="p-4 sm:p-8 max-w-7xl mx-auto">
@@ -244,7 +187,7 @@ export default async function HomePage() {
                   </div>
                   <div className="mt-1.5 w-36 sm:w-44">
                     <p className="text-xs text-gray-500 truncate">
-                      {photo.owner.name}
+                      {photo.owner?.name}
                       {photo.pet && ` / ${photo.pet.name}`}
                     </p>
                     {photo.caption && (
@@ -295,7 +238,7 @@ export default async function HomePage() {
                       {purchase.productName}
                     </p>
                     <p className="text-sm text-gray-500">
-                      {purchase.owner.name}
+                      {purchase.owner?.name}
                       {purchase.pet && ` / ${purchase.pet.name}`}
                     </p>
                   </div>

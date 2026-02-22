@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getAllEvents } from "@/lib/dummy-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Users } from "lucide-react";
@@ -6,48 +6,8 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 
-async function getEventsData() {
-  const allVisits = await prisma.eventVisit.findMany({
-    orderBy: { eventDate: "desc" },
-    include: {
-      owner: {
-        select: { id: true, name: true },
-      },
-    },
-  });
-
-  // Group by eventName + eventDate combination
-  const eventMap = new Map<
-    string,
-    {
-      eventName: string;
-      eventDate: Date;
-      visitors: { id: number; name: string }[];
-    }
-  >();
-
-  for (const visit of allVisits) {
-    const key = `${visit.eventName}__${visit.eventDate.toISOString()}`;
-    if (!eventMap.has(key)) {
-      eventMap.set(key, {
-        eventName: visit.eventName,
-        eventDate: visit.eventDate,
-        visitors: [],
-      });
-    }
-    eventMap.get(key)!.visitors.push(visit.owner);
-  }
-
-  // Sort by eventDate descending
-  const events = Array.from(eventMap.values()).sort(
-    (a, b) => b.eventDate.getTime() - a.eventDate.getTime()
-  );
-
-  return events;
-}
-
-export default async function EventsPage() {
-  const events = await getEventsData();
+export default function EventsPage() {
+  const events = getAllEvents();
 
   return (
     <div className="p-8 max-w-5xl mx-auto">

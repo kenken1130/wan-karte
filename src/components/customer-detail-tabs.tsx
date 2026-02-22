@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -120,19 +119,19 @@ type TabId = (typeof tabs)[number]["id"];
 
 export function CustomerDetailTabs({ owner }: { owner: Owner }) {
   const [activeTab, setActiveTab] = useState<TabId>("info");
-  const router = useRouter();
 
   const handlePhotoUploaded = useCallback(() => {
-    router.refresh();
-  }, [router]);
+    // デモ版: リフレッシュ不要
+  }, []);
 
   const handlePhotoDelete = useCallback(
     async (photoId: number) => {
       if (!confirm("この写真を削除しますか？")) return;
-      await fetch(`/api/photos/${photoId}`, { method: "DELETE" });
-      router.refresh();
+      // デモ版: 実際の削除は行わない
+      alert("デモ版のため、写真の削除は行われません。");
+      void photoId;
     },
-    [router]
+    []
   );
 
   return (

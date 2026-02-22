@@ -59,28 +59,15 @@ export function PhotoUpload({
     setError("");
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("ownerId", String(ownerId));
-      if (petId) formData.append("petId", petId);
-      if (purchaseId) formData.append("purchaseId", purchaseId);
-      if (caption.trim()) formData.append("caption", caption.trim());
-
-      const res = await fetch("/api/photos", { method: "POST", body: formData });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "アップロードに失敗しました");
-      }
-
-      // Reset
+      // デモ版: 実際のアップロードは行わない
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      alert("デモ版のため、実際のアップロードは行われません。");
       setFile(null);
       setPreview(null);
       setCaption("");
       setPetId("");
       setPurchaseId("");
       setIsOpen(false);
-      onUploaded?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "エラーが発生しました");
     } finally {

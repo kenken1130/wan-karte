@@ -1,4 +1,8 @@
-import { prisma } from "@/lib/prisma";
+"use client";
+
+import { useState, useMemo } from "react";
+import { getAllOwners } from "@/lib/dummy-data";
+import type { Owner } from "@/lib/dummy-data";
 import { Badge } from "@/components/ui/badge";
 import {
   Users,
@@ -12,59 +16,38 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-async function getOwners(query?: string, filter?: string) {
-  // Build where clause
-  const whereConditions: Record<string, unknown>[] = [];
+const allOwners = getAllOwners();
+
+function filterOwners(owners: Owner[], query: string, filter: string) {
+  let result = [...owners];
 
   if (query) {
-    whereConditions.push({
-      OR: [
-        { name: { contains: query } },
-        { phone: { contains: query } },
-        { email: { contains: query } },
-        { pets: { some: { name: { contains: query } } } },
-        { pets: { some: { breed: { contains: query } } } },
-      ],
-    });
+    const q = query.toLowerCase();
+    result = result.filter(
+      (o) =>
+        o.name.toLowerCase().includes(q) ||
+        o.phone?.toLowerCase().includes(q) ||
+        o.email?.toLowerCase().includes(q) ||
+        o.pets.some(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.breed?.toLowerCase().includes(q)
+        )
+    );
   }
 
   if (filter === "ambassador") {
-    whereConditions.push({ isAmbassador: true });
+    result = result.filter((o) => o.isAmbassador);
   }
 
-  const where = whereConditions.length > 0 ? { AND: whereConditions } : {};
-
-  return prisma.owner.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    include: {
-      pets: true,
-      purchases: {
-        orderBy: { purchaseDate: "desc" },
-        take: 1,
-      },
-      photos: {
-        orderBy: { uploadedAt: "desc" },
-        take: 1,
-      },
-      _count: {
-        select: {
-          pets: true,
-          purchases: true,
-          photos: true,
-        },
-      },
-    },
-  });
+  return result;
 }
 
-export default async function CustomersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string; filter?: string }>;
-}) {
-  const { q, filter } = await searchParams;
-  const owners = await getOwners(q, filter);
+export default function CustomersPage() {
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("");
+
+  const owners = useMemo(() => filterOwners(allOwners, q, filter), [q, filter]);
 
   return (
     <div className="p-4 sm:p-8 max-w-7xl mx-auto">
@@ -100,32 +83,31 @@ export default async function CustomersPage({
       </div>
 
       {/* Search Bar */}
-      <form method="GET" action="/customers" className="mb-4">
+      <div className="mb-4">
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
             type="text"
-            name="q"
-            defaultValue={q}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
             placeholder="飼い主名・ペット名・犬種・電話番号・メールで検索..."
             className="w-full h-14 pl-12 pr-4 text-base rounded-2xl border-2 border-gray-200 bg-white shadow-sm focus:outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100 transition-all placeholder:text-gray-400"
           />
-          {filter && <input type="hidden" name="filter" value={filter} />}
           {q && (
-            <Link
-              href={`/customers${filter ? `?filter=${filter}` : ""}`}
+            <button
+              onClick={() => setQ("")}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 hover:text-gray-600"
             >
               クリア
-            </Link>
+            </button>
           )}
         </div>
-      </form>
+      </div>
 
       {/* Filters */}
       <div className="flex gap-2 mb-6 flex-wrap">
-        <Link
-          href={`/customers${q ? `?q=${q}` : ""}`}
+        <button
+          onClick={() => setFilter("")}
           className={`h-10 px-4 rounded-xl font-bold text-sm inline-flex items-center transition-all ${
             !filter
               ? "bg-amber-500 text-white"
@@ -133,9 +115,9 @@ export default async function CustomersPage({
           }`}
         >
           すべて
-        </Link>
-        <Link
-          href={`/customers?${q ? `q=${q}&` : ""}filter=ambassador`}
+        </button>
+        <button
+          onClick={() => setFilter(filter === "ambassador" ? "" : "ambassador")}
           className={`h-10 px-4 rounded-xl font-bold text-sm inline-flex items-center gap-1.5 transition-all ${
             filter === "ambassador"
               ? "bg-amber-500 text-white"
@@ -144,7 +126,7 @@ export default async function CustomersPage({
         >
           <Star className="w-4 h-4" />
           アンバサダー
-        </Link>
+        </button>
       </div>
 
       {/* Customer Grid */}

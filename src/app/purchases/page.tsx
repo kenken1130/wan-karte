@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAllPurchases } from "@/lib/dummy-data";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -13,20 +13,6 @@ import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
-
-async function getPurchasesData() {
-  const purchases = await prisma.purchase.findMany({
-    orderBy: { purchaseDate: "desc" },
-    include: {
-      owner: { select: { id: true, name: true } },
-      pet: { select: { id: true, name: true } },
-    },
-  });
-
-  const totalAmount = purchases.reduce((sum, p) => sum + p.price, 0);
-
-  return { purchases, totalAmount };
-}
 
 function SourceBadge({ source }: { source: string }) {
   if (source === "online" || source === "オンライン") {
@@ -50,8 +36,9 @@ function SourceBadge({ source }: { source: string }) {
   );
 }
 
-export default async function PurchasesPage() {
-  const { purchases, totalAmount } = await getPurchasesData();
+export default function PurchasesPage() {
+  const purchases = getAllPurchases();
+  const totalAmount = purchases.reduce((sum, p) => sum + p.price, 0);
 
   return (
     <div className="p-8 max-w-7xl mx-auto">
@@ -126,10 +113,10 @@ export default async function PurchasesPage() {
                     </TableCell>
                     <TableCell>
                       <Link
-                        href={`/customers/${purchase.owner.id}`}
+                        href={`/customers/${purchase.owner?.id}`}
                         className="text-amber-700 hover:text-amber-900 hover:underline font-medium"
                       >
-                        {purchase.owner.name}
+                        {purchase.owner?.name}
                       </Link>
                     </TableCell>
                     <TableCell className="text-gray-600">

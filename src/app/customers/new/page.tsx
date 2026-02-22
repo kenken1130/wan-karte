@@ -61,38 +61,12 @@ export default function NewCustomerPage() {
 
     setIsLoading(true);
     try {
-      const body: Record<string, unknown> = {
-        name: formData.name.trim(),
-        phone: formData.phone.trim() || null,
-        email: formData.email.trim() || null,
-        lineId: formData.lineId.trim() || null,
-        instagramId: formData.instagramId.trim() || null,
-        instagramUrl: formData.instagramUrl.trim() || null,
-        address: formData.address.trim() || null,
-        notes: formData.notes.trim() || null,
-        isAmbassador: formData.isAmbassador,
-        ambassadorSince:
-          formData.isAmbassador && formData.ambassadorSince
-            ? new Date(formData.ambassadorSince).toISOString()
-            : null,
-      };
-
-      const res = await fetch("/api/customers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "登録に失敗しました");
-        return;
-      }
-
-      router.push(`/customers/${data.id}`);
+      // デモ版: API呼び出しの代わりにモック動作
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      alert("デモ版のため、実際のデータ登録は行われません。顧客一覧に戻ります。");
+      router.push("/customers");
     } catch {
-      setError("サーバーエラーが発生しました。もう一度お試しください。");
+      setError("エラーが発生しました。");
     } finally {
       setIsLoading(false);
     }

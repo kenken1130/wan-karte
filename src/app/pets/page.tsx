@@ -1,21 +1,10 @@
-import { prisma } from "@/lib/prisma";
+import { getAllPets } from "@/lib/dummy-data";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PawPrint } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
-
-async function getPetsData() {
-  const pets = await prisma.pet.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      owner: { select: { id: true, name: true } },
-    },
-  });
-
-  return pets;
-}
 
 function getSpeciesEmoji(species: string): string {
   if (species === "犬" || species.toLowerCase().includes("dog")) return "🐕";
@@ -36,8 +25,8 @@ function formatGender(gender: string): string {
   return gender;
 }
 
-export default async function PetsPage() {
-  const pets = await getPetsData();
+export default function PetsPage() {
+  const pets = getAllPets();
 
   return (
     <div className="p-8 max-w-7xl mx-auto">

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getAmbassadors } from "@/lib/dummy-data";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, Instagram, PawPrint } from "lucide-react";
@@ -6,27 +6,11 @@ import Link from "next/link";
 import { format, differenceInMonths } from "date-fns";
 import { ja } from "date-fns/locale";
 
-async function getAmbassadorsData() {
-  const ambassadors = await prisma.owner.findMany({
-    where: { isAmbassador: true },
-    orderBy: { ambassadorSince: "asc" },
-    include: {
-      pets: {
-        select: { id: true, name: true, species: true },
-      },
-      purchases: {
-        select: { price: true },
-      },
-    },
-  });
-
-  return ambassadors;
-}
-
-function formatAmbassadorDuration(since: Date | null): string | null {
+function formatAmbassadorDuration(since: string | null): string | null {
   if (!since) return null;
   const now = new Date();
-  const totalMonths = differenceInMonths(now, since);
+  const sinceDate = new Date(since);
+  const totalMonths = differenceInMonths(now, sinceDate);
   if (totalMonths < 0) return null;
   const years = Math.floor(totalMonths / 12);
   const months = totalMonths % 12;
@@ -43,8 +27,8 @@ function getSpeciesEmoji(species: string): string {
   return "🐾";
 }
 
-export default async function AmbassadorsPage() {
-  const ambassadors = await getAmbassadorsData();
+export default function AmbassadorsPage() {
+  const ambassadors = getAmbassadors();
 
   return (
     <div className="p-8 max-w-5xl mx-auto">

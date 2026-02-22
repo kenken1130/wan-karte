@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getAllOwners, getOwnerById } from "@/lib/dummy-data";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
@@ -7,24 +7,10 @@ import { Star, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { CustomerDetailTabs } from "@/components/customer-detail-tabs";
 
-async function getOwner(id: number) {
-  return prisma.owner.findUnique({
-    where: { id },
-    include: {
-      pets: true,
-      purchases: {
-        include: { pet: true },
-        orderBy: { purchaseDate: "desc" },
-      },
-      letters: { orderBy: { sentDate: "desc" } },
-      eventVisits: { orderBy: { eventDate: "desc" } },
-      photos: {
-        include: { pet: true, purchase: true },
-        orderBy: { uploadedAt: "desc" },
-      },
-      customFields: true,
-    },
-  });
+export function generateStaticParams() {
+  return getAllOwners().map((owner) => ({
+    id: String(owner.id),
+  }));
 }
 
 export default async function CustomerDetailPage({
@@ -36,7 +22,7 @@ export default async function CustomerDetailPage({
   const ownerId = parseInt(id, 10);
   if (isNaN(ownerId)) notFound();
 
-  const owner = await getOwner(ownerId);
+  const owner = getOwnerById(ownerId);
   if (!owner) notFound();
 
   // Serialize dates for client component
